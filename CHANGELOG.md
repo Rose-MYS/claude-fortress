@@ -5,6 +5,7 @@ All notable changes to **Claude Fortress** are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Route B VM-to-Host Notification Relay Reference** (`references/09-vm-host-notification-relay.md`, `references/en/09-vm-host-notification-relay.md`): documents the verified VMware Shared Folders JSON queue architecture, read-only `wpndatabase.db` + UIA ordinary Chat completion detection, host-leave focus coordination (`SW_SHOWNOACTIVATE`), WinRT Toast + WinMM audio playback, 5-stage troubleshooting, acceptance criteria, known boundaries, and rollback without bundling duplicate runtime scripts.
 - **Route B Tier-A offline collectors (evidence v3)** (`scripts/verify-offline-route-b-guest.ps1`, `scripts/verify-offline-openwrt.sh`): zero-new-runtime read-only collectors for Windows 11 guest (PowerShell 5.1) and OpenWrt gateway (POSIX `ash`/`sh`) emitting desensitized v3 JSON directly consumable by `scripts/fortress_level.py` and `assets/evidence-report.html`, with cross-platform fixture tests (`tests/fixtures/verify_offline/`).
 - **Multi-source evidence v3**: combine same-route, same-component files in the host calculator or the offline report. The merge keeps the worst result per check and records its source. The page supports adding and removing files and exporting the merged JSON. The configuration check accepts the combined digest or any source digest.
 - GoatCounter visit analytics for both language versions of the published interactive guide. The offline evidence report and WebRTC probe retain their existing network behavior.
