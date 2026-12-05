@@ -41,6 +41,13 @@ The Agent collects facts using local read-only commands and prints a desensitize
 | **Browser WebRTC Probe** | Test inside the target browser Profile with a local or neutral WebRTC probe | Does not reveal host LAN or real public IP |
 | **Multi-Window Stability** | Record egress IP across morning, evening peak, and late night under the same config generation | Identical across all 3 windows |
 
+#### Optional IP quality references
+
+- **Ping0** reports IP location, network operator, type, and risk indicators. With Tier-B approval, the user can manually run a plain IP lookup from the target environment. The provider receives the visitor's IP or the IP entered into the query. [Ping0](https://ping0.cc/) · [Metric definitions](https://ping0.cc/ip/faq)
+- **Net.Coffee's Claude check** shows egress properties and a third-party score, and includes availability checks for `claude.ai` and `anthropic.com`. Have the user open it from the verified browser only after separate S2 first-contact approval. [Net.Coffee Claude IP check](https://ip.net.coffee/claude/)
+
+Use third-party scores as diagnostic context. S1 egress verification still requires matching the expected egress at two independent neutral endpoints. Collect DNS, IPv6, WebRTC, and outage evidence separately where applicable. Keep subscription URLs, credentials, and screenshots containing personal data private.
+
 ### 3.2 Negative Boundary Self-Verification (Mandatory Before Production Use)
 
 "It can reach the internet" does not prove Fail-Closed enforcement. Routes **A2 / B / C2** (proxy default-deny) must pass negative tests on your own machine (Route **C1** is verified under its native egress contract and makes no proxy fail-closed claim):

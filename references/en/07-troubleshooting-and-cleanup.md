@@ -47,10 +47,16 @@ When diagnosing peak-hour slowness, **change only one variable at a time**:
 
 ## 4. 5-Step Verifiable Local Data Quarantine Cleanup (Tier-C)
 
-> **Principle**: Always **back up and move to private quarantine (recoverable)** instead of permanent deletion. Source code, uncommitted Git work, other Agents, user `settings.json` / `skills/` / `plugins/`, and forensic logs are always protected.
+> **Principle**: Back up first and use recoverable private quarantine. Routine cleanup protects source code, uncommitted Git work, other agents' data, the user's `settings.json` / `skills/` / `plugins/`, and forensic logs by default.
 
 1. **Preconditions**: Fully exit all Claude desktop apps (including Windows MSIX / classic installs) and CLI processes; confirm active user account and directory ownership.
 2. **Read-Only Inventory (Tier-A)**: Enumerate exact candidate cache files, sizes, and counts; **ask separately** whether to archive local conversation history.
 3. **Private Backup & SHA-256 Manifest (Tier-B)**: Copy candidates to a private non-synced backup directory and record paths, sizes, and SHA-256 hashes.
-4. **Tier-C Explicit Quarantine**: Move **only** the reviewed, backed-up individual cache files — never move entire installation, config, browser Profile, or parent session directories. Audit ownership, symlinks/reparse points, exclusions, and backup hashes; archive logs as forensics first; obtain separate confirmation for session data and target site data; never wildcard-delete or touch other accounts.
+4. **Tier-C Explicit Quarantine**: Routine cleanup moves only the reviewed, backed-up individual files. Audit ownership, symlinks or reparse points, exclusions, and backup hashes. Archive logs as evidence first. Confirm session data and target site data separately. Never wildcard-delete or touch other accounts.
 5. **Post-Move Verification**: Confirm all protected directories and source repos remain intact and hand the user the exact restore path.
+
+### 4.1 Recoverable CLI Reinstall at the User's Explicit Request
+
+1. **Inventory the program and data.** Use the package manager and actual command entry point to verify the installation method, version, and absolute path. On Windows, check `%USERPROFILE%\.claude`, `%USERPROFILE%\.claude.json`, and the launcher's `CLAUDE_CONFIG_DIR`. Personal CLI data may include history, project state, settings, plugins, and MCP configuration. Explain the effect of moving each item and get explicit approval for the uninstall and exact data paths. Check authorization separately for any sign-in credentials you find. Project source, project-local settings, and browser profiles have their own scope.
+2. **Quarantine the approved old data.** Stop the user's CLI and verify ownership and reparse points. If a full personal CLI directory was approved, move it to private quarantine on the same volume. Record original paths, verify entries and content hashes before and after, and check that the original paths are vacant. Retain the quarantine for restoration.
+3. **Uninstall, reinstall, and retest.** Use the original installation method to uninstall. Verify that the old executable and its command entry points are gone before reinstalling using the approved method and location. Verify the new executable at S2/S3, then check the working directory, private config, and login status through the real A1 entry point. Test both transports when they share a config. The user performs first login. This procedure covers local CLI state. [Official Claude Code setup and uninstall](https://code.claude.com/docs/en/setup#uninstall-claude-code)

@@ -1083,11 +1083,11 @@ if (location.origin === 'https://rose-mys.github.io' &&
             id: 'A1-2', stage: 'Web Isolation', title: 'Per-Node Isolated Browser & Leak-Hardened Launcher',
             sub: 'Bind stable node ID to dedicated user-data-dir & port; CDP timezone, WebRTC dual-lock, remote DNS',
             tier: 'B', actor: 'Confirm Together',
-            summary: 'Set up an isolated browser environment using scripts/route-a1-browser-launcher.py as reference (Author tip: prefer GPT / Codex when building early browser/proxy wrappers). Mind the 6 Windows Chrome/Edge gotchas (CDP default-dir check, CDP timezone override, WebRTC dual-lock).',
+            summary: 'Set up an isolated browser environment using scripts/route-a1-browser-launcher.py as reference (Author tip: prefer GPT / Codex when building early browser/proxy wrappers). Check CDP default-dir handling, CDP timezone, WebRTC dual-lock, and a second launch after closing the browser.',
             warn: 'Do not share one mixed port across nodes and switch upstream mid-session; refuse to launch on probe failure, IP drift, or profile mismatch.',
             done: ['Dedicated profile isolated & persistently bound to node ID', 'Verified WebRTC dual-lock, remote DNS, CDP timezone readback, and outage abort'],
             files: ['references/en/02-route-a-local-and-fingerprint.md', 'scripts/route-a1-browser-launcher.py', 'assets/route-a1-nodes.example.json'],
-            prompt: 'Walk me through the Route A1 per-node browser checklist and the 6 Windows Chrome/Edge gotchas in references/en/02-route-a-local-and-fingerprint.md.'
+            prompt: 'Use references/en/02-route-a-local-and-fingerprint.md to verify node-to-profile binding and browser open, exit, and reopen on Windows. If AnyTLS has primary and backup routes, verify their egress separately first.'
           },
           {
             id: 'A1-3', stage: 'CLI Prep', title: 'Separate Tier-B Neutral Preflight & Tier-C Clean Launcher',

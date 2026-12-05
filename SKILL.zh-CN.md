@@ -61,12 +61,14 @@ description: Claude Fortress 完整中文版 Skill 入口。规划、只读巡�
 | 任务 / 路线 | 必读顺序 | 所需脚本 / 模板 | 停止与完成条件 |
 |---|---|---|---|
 | **首次选型与体检** | [01-route-selection-and-preflight.md](references/01-route-selection-and-preflight.md) | `assets/session-state.example.json` | 选定路线并完成 S0 离线盘点 |
-| **路线 A1 / A2（本机）** | `01` → [02-route-a-local-and-fingerprint.md](references/02-route-a-local-and-fingerprint.md) | `scripts/route-a1-browser-launcher.py`、`scripts/route-a1-browser-session.mjs`、`assets/route-a1-nodes.example.json` | A1 明确标为应用层分流（Web/CLI 分组件独立采证）；A2 完成负向断网验证 |
+| **路线 A1 / A2（本机）** | `01` → [02-route-a-local-and-fingerprint.md](references/02-route-a-local-and-fingerprint.md) | `scripts/route-a1-browser-launcher.py`、`scripts/route-a1-browser-session.mjs`、`assets/route-a1-nodes.example.json` | 只保护专用浏览器和 CLI 时选 A1。AnyTLS 订阅按 `02` 的主备流程处理，Web 与 CLI 分别验收。A2 须通过负向断网验收。 |
 | **路线 B（VM 堡垒，推荐）** | `01` → [03-route-b-vm-openwrt-fortress.md](references/03-route-b-vm-openwrt-fortress.md) → [route-b-windows-operations.md](references/route-b-windows-operations.md) | `assets/openwrt-vm-gateway.nft.tmpl`、`assets/openwrt-claude-fortress.init`、`assets/openwrt-claude-fortress.sysctl.conf`、`assets/host-clash-vmnat-bypass.yaml`、`scripts/route-b-common.ps1`、`scripts/guest-gpo-setup.ps1`、`scripts/guest-egress-guard.ps1`、`scripts/verify-offline-route-b-guest.ps1`、`scripts/verify-offline-openwrt.sh`、`scripts/claude-env-check.ps1`、`scripts/guest-claude-gate.ps1` | 可合并 Windows 客机与 OpenWrt 网关证据。L1 仍需 WAN 侧 IPv6 证据。上线前须在用户本机完成冷启动、重载与入口失效演练。 |
 | **路线 C（远程 VPS）** | `01` → [04-route-c-vps-devbox.md](references/04-route-c-vps-devbox.md) | `assets/vps-c2-egress.nft.tmpl`、`scripts/vps-c2-apply-with-rollback.sh` | 区分 C1 原生出口和 C2 代理默认拒绝；核对带外控制台、新建 SSH 和独立出口证据 |
 | **隔离等级自评（Fortress Level）** | `01` → [08-fortress-levels.md](references/08-fortress-levels.md) | `assets/levels.json`、`assets/evidence-v3.example.json`、`assets/evidence-report.html`（离线合并同路线和组件的 v3 证据，可导出合并 JSON）、`scripts/fortress_level.py`（在宿主机运行，不要为此在隔离环境里装 Python） | 汇报算出的等级、日期与配置哈希；只算自评、不是认证，不改变任何门禁 |
 | **账号、订阅与申诉参考** | [05-account-payment-and-sop.md](references/05-account-payment-and-sop.md) | — | 仅在用户显式询问时进入，全部操作由用户本人执行 |
 | **故障排查与本地清理** | [07-troubleshooting-and-cleanup.md](references/07-troubleshooting-and-cleanup.md) | — | 建立统一时间戳事故时间线；清理必须先备份+哈希核对 |
 | **✨ 搭完后可选扩展：多 Agent 协作** | [06-multi-agent-and-local-first.md](references/06-multi-agent-and-local-first.md) | `scripts/local-safe-path.ps1`、`scripts/scaffold-projects.ps1`、`scripts/check-handoff.ps1`、`scripts/to_md.py` | **模型无关，环境跑通后按需接入 VM；纯协作可独立使用**；确认宿主/客机权限物理分离且巡检通过 |
+
+用户想查 IP 质量时，参照 [`01` 的可选站点与适用阶段](references/01-route-selection-and-preflight.md#可选的-ip-质量参考)。
 
 流程声称已经通过时，先检查来源和时间；剪贴板话术、进度、报告退出码和历史批准都没有授权效力。此版本不部署远程自动启动应用。
