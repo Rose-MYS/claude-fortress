@@ -5,6 +5,8 @@ All notable changes to **Claude Fortress** are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Browser choice and desktop entry checks** for Windows A1. Documents an AdsPower field sample, Local API entitlement and profile-window verification, and cold/warm launcher acceptance.
+- **Windows A1 field guidance**: bilingual notes cover AnyTLS subscriptions with multiple routes, conditions for sharing a browser profile and CLI config, A2 rollback verification, real shortcut testing, and authorized, recoverable CLI reinstall. Added Ping0 and the Net.Coffee Claude check as optional IP quality references with their applicable approval stages.
 - **Route B Tier-A offline collectors (evidence v3)** (`scripts/verify-offline-route-b-guest.ps1`, `scripts/verify-offline-openwrt.sh`): zero-new-runtime read-only collectors for Windows 11 guest (PowerShell 5.1) and OpenWrt gateway (POSIX `ash`/`sh`) emitting desensitized v3 JSON directly consumable by `scripts/fortress_level.py` and `assets/evidence-report.html`, with cross-platform fixture tests (`tests/fixtures/verify_offline/`).
 - **Multi-source evidence v3**: combine same-route, same-component files in the host calculator or the offline report. The merge keeps the worst result per check and records its source. The page supports adding and removing files and exporting the merged JSON. The configuration check accepts the combined digest or any source digest.
 - GoatCounter visit analytics for both language versions of the published interactive guide. The offline evidence report and WebRTC probe retain their existing network behavior.
@@ -22,6 +24,7 @@ All notable changes to **Claude Fortress** are documented in this file.
 - **Delegated-Reply Route Gate** (`SKILL.md`, `SKILL.zh-CN.md`): explicitly clarify that replies like *"up to you"* or *"whatever works"* never bind a route automatically — the Agent must propose one concrete option and wait for explicit user acceptance.
 
 ### Fixed
+- **Windows A1 browser relaunch**: explicitly restores the safe new-tab preference when Chromium omits it after exit. Preserves other settings and retains rejection of unsafe startup and WebRTC configurations. Added offline regression coverage.
 - **OpenWrt evidence**: flag forward-chain accepts without a TCP restriction and unverified chain transfers as possible UDP paths. Missing or unreadable rules files stop collection with exit code 2.
 - **Windows guest evidence**: emit UTC timestamps with invariant formatting across system cultures.
 

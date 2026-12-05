@@ -1090,11 +1090,11 @@ if (location.origin === 'https://rose-mys.github.io' &&
             id: 'A1-2', stage: 'Web 端隔离', title: '配置「一节点一独立浏览器」与防泄露启动器',
             sub: '稳定节点 ID 绑定独立 user-data-dir 与独占端口；CDP 注入时区、双锁 WebRTC、远程 DNS',
             tier: 'B', actor: '共同确认',
-            summary: '参考内置脚本 route-a1-browser-launcher.py 准备独立浏览器环境（作者建议：搭建前期工具优先用 GPT / Codex 协助）。每个稳定节点绑定独立 user-data-dir 与独占代理端口，注意 Windows Chrome 136+ 的 CDP 目录校验、CDP 时区注入与 WebRTC 双锁。',
+            summary: '参考内置脚本 route-a1-browser-launcher.py 准备独立浏览器环境（作者建议：搭建前期工具优先用 GPT / Codex 协助）。每个稳定节点绑定独立 user-data-dir 与独占代理端口，注意 Windows Chrome 136+ 的 CDP 目录校验、CDP 时区注入与 WebRTC 双锁。退出浏览器后再验一次启动。',
             warn: '严禁多节点共用同一端口随意切出口；探测失败、错 IP 或目录错绑时必须拒绝拉起，绝不静默回退直连。',
             done: ['独立 Profile 与日常浏览器完全隔离并完成节点绑定', '核对 WebRTC 双锁、远程 DNS、CDP 时区读回与断代理拒绝直连'],
             files: ['references/02-route-a-local-and-fingerprint.md', 'scripts/route-a1-browser-launcher.py', 'assets/route-a1-nodes.example.json'],
-            prompt: '请按 claude-fortress 的 references/02-route-a-local-and-fingerprint.md，帮我核对「一节点一独立浏览器」的配置清单与 Windows Chrome 6 个常见实机坑点。'
+            prompt: '请按 claude-fortress 的 references/02-route-a-local-and-fingerprint.md 核对节点与浏览器档案的绑定，以及 Windows 浏览器打开、退出、再打开的检查项。有 AnyTLS 主备时，先分别核验两条线路的出口。'
           },
           {
             id: 'A1-3', stage: 'CLI 端准备', title: '分拆 B 档中性预检与 C 档干净子进程启动模板',

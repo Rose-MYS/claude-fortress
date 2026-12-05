@@ -5,6 +5,7 @@ import os
 import pathlib
 import py_compile
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -149,6 +150,54 @@ class TestOfflineFailClosedAndTooling(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 2)
         self.assertIn("REFUSED:", res.stderr)
+
+    @unittest.skipUnless(IS_WINDOWS, "Windows-only Chromium profile handling")
+    def test_route_a1_recovers_omitted_new_tab_preference_on_relaunch(self):
+        launcher = runpy.run_path(str(SCRIPTS / "route-a1-browser-launcher.py"))
+        with tempfile.TemporaryDirectory(prefix="cf_test_a1_profile_") as td:
+            profile = pathlib.Path(td)
+            preferences = profile / "Default" / "Preferences"
+            configure = launcher["configure_preferences"]
+            configure(profile)
+            original = json.loads(preferences.read_text(encoding="utf-8"))
+            self.assertEqual(original["session"]["restore_on_startup"], 5)
+
+            for session in ({}, {"startup_urls": []}, None):
+                with self.subTest(session=session):
+                    edited = {"webrtc": original["webrtc"], "unrelated": {"keep": True}}
+                    if session is not None:
+                        edited["session"] = session.copy()
+                    preferences.write_text(json.dumps(edited), encoding="utf-8")
+                    configure(profile)
+                    expected = {**edited, "session": {**(session or {}), "restore_on_startup": 5}}
+                    self.assertEqual(json.loads(preferences.read_text(encoding="utf-8")), expected)
+                    repaired = preferences.read_bytes()
+                    configure(profile)
+                    self.assertEqual(preferences.read_bytes(), repaired)
+
+    @unittest.skipUnless(IS_WINDOWS, "Windows-only Chromium profile handling")
+    def test_route_a1_refuses_unsafe_startup_or_webrtc_preferences(self):
+        launcher = runpy.run_path(str(SCRIPTS / "route-a1-browser-launcher.py"))
+        policy = {"ip_handling_policy": "disable_non_proxied_udp"}
+        cases = (
+            ({"restore_on_startup": 1}, policy, "startup preference"),
+            ({"restore_on_startup": 4}, policy, "startup preference"),
+            ({"restore_on_startup": None}, policy, "startup preference"),
+            ({"startup_urls": ["https://example.invalid/"]}, policy, "startup preference"),
+            ({}, {}, "WebRTC preference"),
+            ({}, {**policy, "ip_handling_urls": ["https://example.invalid/"]}, "WebRTC preference"),
+        )
+        with tempfile.TemporaryDirectory(prefix="cf_test_a1_profile_") as td:
+            profile = pathlib.Path(td)
+            preferences = profile / "Default" / "Preferences"
+            launcher["configure_preferences"](profile)
+            for session, rtc, error in cases:
+                with self.subTest(session=session, rtc=rtc):
+                    raw = json.dumps({"session": session, "webrtc": rtc}).encode("utf-8")
+                    preferences.write_bytes(raw)
+                    with self.assertRaisesRegex(launcher["GateError"], error):
+                        launcher["configure_preferences"](profile)
+                    self.assertEqual(preferences.read_bytes(), raw)
 
     @unittest.skipUnless(IS_WINDOWS, "Windows-only GPO & collaboration script tests")
     def test_route_b_gpo_setup_rejects_placeholder_config(self):

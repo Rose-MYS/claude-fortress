@@ -13,6 +13,7 @@ import signal
 import stat
 import subprocess
 import sys
+import tempfile
 from urllib.parse import urlsplit
 
 SCRIPT_DIR = Path(__file__).absolute().parent
@@ -29,6 +30,7 @@ REGIONS = {
     "KR": "ko-KR", "SG": "en-SG", "TW": "zh-TW", "US": "en-US",
 }
 LOCAL_HOSTS = {"127.0.0.1", "localhost"}
+STARTUP_NEW_TAB = 5
 
 
 class JobLimits(ct.Structure):
@@ -291,19 +293,41 @@ def configure_preferences(profile):
     default = safe_path(profile / "Default", directory=True)
     preference_file = safe_path(default / "Preferences")
     policy = "disable_non_proxied_udp"
-    if preference_file.exists():
-        prefs = read_json(preference_file)
-        rtc = prefs.get("webrtc", {})
-        session = prefs.get("session", {})
-        require(rtc.get("ip_handling_policy") == policy
-                and not (rtc.get("ip_handling_url") or rtc.get("ip_handling_urls")),
-                "profile WebRTC preference changed")
-        require(session.get("restore_on_startup") == 5, "profile startup preference changed")
-    else:
+    if not preference_file.exists():
         default.mkdir(exist_ok=True)
         with preference_file.open("x", encoding="utf-8") as file:
             json.dump({"webrtc": {"ip_handling_policy": policy},
-                       "session": {"restore_on_startup": 5}}, file)
+                       "session": {"restore_on_startup": STARTUP_NEW_TAB}}, file)
+        return
+
+    prefs = read_json(preference_file)
+    require(isinstance(prefs, dict), "invalid browser preferences")
+    rtc = prefs.get("webrtc")
+    require(isinstance(rtc, dict) and rtc.get("ip_handling_policy") == policy
+            and not (rtc.get("ip_handling_url") or rtc.get("ip_handling_urls")),
+            "profile WebRTC preference changed")
+    session = prefs.get("session", {})
+    require(isinstance(session, dict), "profile startup preference changed")
+    if "restore_on_startup" in session:
+        value = session["restore_on_startup"]
+        require(type(value) is int and value == STARTUP_NEW_TAB, "profile startup preference changed")
+        return
+    require(session.get("startup_urls", []) == [], "profile startup preference changed")
+
+    # Chromium can omit the saved default after exit. Set the safe mode
+    # explicitly while the caller holds the profile, node and proxy-port locks.
+    session["restore_on_startup"] = STARTUP_NEW_TAB
+    prefs["session"] = session
+    staged = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=default,
+                                         prefix=".a1-preferences-", delete=False) as file:
+            staged = Path(file.name)
+            json.dump(prefs, file)
+        os.replace(staged, preference_file)
+    finally:
+        if staged is not None:
+            staged.unlink(missing_ok=True)
 
 
 def supervise(command, environment, runtime, config):
